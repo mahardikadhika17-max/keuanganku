@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="description" content="Catat pengeluaran pribadi offline-first, kenali pembelian impulsif vs kebutuhan, dan pantau tabungan wishlist." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="KeuanganKu" />
+
+  <title>KeuanganKu — Catatan &amp; Wishlist</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <img src="./icon.svg" alt="" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">KeuanganKu</h1>
+          <p class="brand-subtitle" id="header-status">Offline-First &bull; Tersimpan di HP</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-install-banner" class="pill-btn hidden" aria-label="Instal aplikasi ke HP">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>Instal</span>
+        </button>
+        <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Pengaturan dan Backup Data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active" aria-label="Dashboard Ringkasan">
+        <!-- Summary Cards -->
+        <div class="summary-hero">
+          <div class="summary-hero-top">
+            <div>
+              <span class="summary-label">Pengeluaran Bulan Ini</span>
+              <div class="summary-big-value" id="sum-monthly">Rp 0</div>
+            </div>
+            <span class="badge-period-soft" id="current-month-label">Bulan Ini</span>
+          </div>
+          <div class="summary-sub-grid">
+            <div class="summary-mini-card">
+              <span class="mini-label">Hari Ini</span>
+              <strong class="mini-value" id="sum-daily">Rp 0</strong>
+            </div>
+            <div class="summary-mini-card">
+              <span class="mini-label">Minggu Ini</span>
+              <strong class="mini-value" id="sum-weekly">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Period Filter for Analytics -->
+        <div class="section-toolbar">
+          <h2 class="section-title">Analisis Pengeluaran</h2>
+          <div class="segmented-control" id="dashboard-period-tabs" role="tablist" aria-label="Filter Periode Analisis">
+            <button type="button" class="seg-btn" data-period="daily">Hari</button>
+            <button type="button" class="seg-btn" data-period="weekly">Minggu</button>
+            <button type="button" class="seg-btn active" data-period="monthly">Bulan</button>
+            <button type="button" class="seg-btn" data-period="all">Semua</button>
+          </div>
+        </div>
+
+        <!-- Impulsive vs Non-Impulsive Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Impulsif vs Kebutuhan</h3>
+              <p class="card-subtitle" id="impulsive-insight">Catat pengeluaran untuk melihat pola belanjamu</p>
+            </div>
+          </div>
+          <div id="impulsive-chart-container"></div>
+          <div class="ratio-bar" aria-hidden="true">
+            <div class="ratio-bar-need" id="ratio-need" style="width: 0%"></div>
+            <div class="ratio-bar-impulse" id="ratio-impulse" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Top Categories Card -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Pengeluaran Terbesar per Kategori</h3>
+              <p class="card-subtitle">Diurutkan dari pengeluaran paling tinggi</p>
+            </div>
+          </div>
+          <div id="category-breakdown-list" class="category-breakdown-list"></div>
+        </div>
+
+        <!-- Quick Wishlist Highlight -->
+        <div class="card" id="dashboard-wishlist-preview-card">
+          <div class="card-header row-between">
+            <div>
+              <h3 class="card-title">Pantauan Wishlist</h3>
+              <p class="card-subtitle">Progres tabungan barang impianmu</p>
+            </div>
+            <button type="button" class="text-link-btn" id="btn-goto-wishlist">Lihat Semua</button>
+          </div>
+          <div id="dashboard-wishlist-preview"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: TRANSAKSI -->
+      <section id="view-expenses" class="view" aria-label="Riwayat Transaksi">
+        <div class="section-toolbar">
+          <h2 class="section-title">Riwayat Pengeluaran</h2>
+          <span class="count-pill" id="expense-count-pill">0 catatan</span>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="filter-scroll" id="expense-type-filter">
+          <button type="button" class="filter-chip active" data-filter="all">Semua</button>
+          <button type="button" class="filter-chip" data-filter="need">Kebutuhan</button>
+          <button type="button" class="filter-chip" data-filter="impulsive">Impulsif</button>
+        </div>
+
+        <div class="filter-scroll filter-scroll-cats" id="expense-cat-filter">
+          <button type="button" class="filter-chip active" data-cat="all">Semua Kategori</button>
+          <button type="button" class="filter-chip" data-cat="Makan">Makan</button>
+          <button type="button" class="filter-chip" data-cat="Transport">Transport</button>
+          <button type="button" class="filter-chip" data-cat="Hiburan">Hiburan</button>
+          <button type="button" class="filter-chip" data-cat="Tagihan">Tagihan</button>
+          <button type="button" class="filter-chip" data-cat="Lainnya">Lainnya</button>
+        </div>
+
+        <div id="expense-list" class="expense-list"></div>
+      </section>
+
+      <!-- VIEW 3: WISHLIST -->
+      <section id="view-wishlist" class="view" aria-label="Wishlist & Tabungan">
+        <div class="section-toolbar">
+          <div>
+            <h2 class="section-title">Wishlist &amp; Tabungan</h2>
+            <p class="section-sub-note">Sisihkan uang khusus untuk barang impian</p>
+          </div>
+          <button type="button" class="primary-sm-btn" id="btn-add-wishlist">
+            + Wishlist
+          </button>
+        </div>
+
+        <div id="wishlist-summary-strip" class="wishlist-summary-strip hidden"></div>
+        <div id="wishlist-list" class="wishlist-list"></div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button for Quick Expense -->
+    <button type="button" id="fab-add-expense" class="fab-btn" aria-label="Catat Pengeluaran Baru">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="22" height="22"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      <span>Catat</span>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button type="button" class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-item" data-view="expenses">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
+        <span>Transaksi</span>
+      </button>
+      <button type="button" class="nav-item" data-view="wishlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span>Wishlist</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD / EDIT EXPENSE -->
+  <div id="modal-expense" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="expense-modal-title">Catat Pengeluaran</h2>
+        <button type="button" class="close-btn" data-close-modal="modal-expense" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-expense" class="sheet-form" novalidate>
+        <input type="hidden" id="exp-id" />
+
+        <div class="form-group">
+          <label for="exp-amount">Nominal Pengeluaran</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">Rp</span>
+            <input type="text" id="exp-amount" inputmode="numeric" autocomplete="off" placeholder="0" required />
+          </div>
+          <div class="quick-amounts">
+            <button type="button" class="quick-amt-btn" data-add-amt="10000">+10rb</button>
+            <button type="button" class="quick-amt-btn" data-add-amt="25000">+25rb</button>
+            <button type="button" class="quick-amt-btn" data-add-amt="50000">+50rb</button>
+            <button type="button" class="quick-amt-btn" data-add-amt="100000">+100rb</button>
+          </div>
+        </div>
+
+        <!-- Mandatory Toggle: Impulsive vs Non-Impulsive (NO default) -->
+        <div class="form-group">
+          <div class="label-row">
+            <label>Jenis Pengeluaran <span class="required-badge">Wajib Pilih</span></label>
+          </div>
+          <div class="impulse-toggle-grid" role="radiogroup" aria-label="Pilih jenis pengeluaran">
+            <button type="button" class="impulse-choice-btn" id="choice-non-impulsive" data-impulsive="false" aria-pressed="false">
+              <span class="choice-icon choice-icon-need">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <span class="choice-text">
+                <strong>Kebutuhan</strong>
+                <small>Non-Impulsif &amp; terencana</small>
+              </span>
+            </button>
+            <button type="button" class="impulse-choice-btn" id="choice-impulsive" data-impulsive="true" aria-pressed="false">
+              <span class="choice-icon choice-icon-impulse">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </span>
+              <span class="choice-text">
+                <strong>Pembelian Impulsif</strong>
+                <small>Keinginan mendadak</small>
+              </span>
+            </button>
+          </div>
+          <p class="field-hint" id="impulse-hint">Ketuk salah satu pilihan di atas sebelum menyimpan.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Kategori</label>
+          <div class="category-picker" id="exp-category-picker"></div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="exp-date">Tanggal</label>
+            <input type="date" id="exp-date" required />
+          </div>
+          <div class="form-group">
+            <label for="exp-note">Catatan (Opsional)</label>
+            <input type="text" id="exp-note" maxlength="80" placeholder="Mis. Kopi susu, bensin" />
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="submit" id="btn-save-expense" class="primary-full-btn" disabled>
+            Simpan Pengeluaran
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT WISHLIST -->
+  <div id="modal-wishlist" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wishlist-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="wishlist-modal-title">Tambah Barang Impian</h2>
+        <button type="button" class="close-btn" data-close-modal="modal-wishlist" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-wishlist" class="sheet-form" novalidate>
+        <input type="hidden" id="wish-id" />
+
+        <div class="form-group">
+          <label for="wish-name">Nama Barang</label>
+          <input type="text" id="wish-name" maxlength="60" placeholder="Mis. Headphone, Sepatu Lari, Laptop" required />
+        </div>
+
+        <div class="form-group">
+          <label for="wish-target">Harga Target</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">Rp</span>
+            <input type="text" id="wish-target" inputmode="numeric" autocomplete="off" placeholder="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Foto Barang (Opsional)</label>
+          <div class="photo-upload-row">
+            <label for="wish-photo-input" class="upload-trigger-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <span>Pilih / Ambil Foto</span>
+            </label>
+            <input type="file" id="wish-photo-input" accept="image/*" class="hidden" />
+            <div id="wish-photo-preview-wrap" class="photo-preview-wrap hidden">
+              <img id="wish-photo-preview" alt="Preview barang wishlist" />
+              <button type="button" id="btn-remove-wish-photo" class="remove-photo-btn" aria-label="Hapus foto">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Atau Pilih Ikon</label>
+          <div class="icon-picker-grid" id="wish-icon-picker"></div>
+        </div>
+
+        <div class="sheet-actions">
+          <button type="submit" id="btn-save-wishlist" class="primary-full-btn">Simpan Wishlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: WISHLIST DEPOSIT & DETAIL -->
+  <div id="modal-deposit" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="deposit-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="deposit-modal-title">Tabungan Wishlist</h2>
+        <button type="button" class="close-btn" data-close-modal="modal-deposit" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="sheet-body">
+        <div id="deposit-wishlist-header" class="deposit-wish-summary"></div>
+
+        <form id="form-deposit" class="deposit-form" novalidate>
+          <input type="hidden" id="dep-wishlist-id" />
+          <div class="form-group">
+            <label for="dep-amount">Setor / Tambah Tabungan</label>
+            <div class="currency-input-wrap">
+              <span class="currency-prefix">Rp</span>
+              <input type="text" id="dep-amount" inputmode="numeric" autocomplete="off" placeholder="0" required />
+            </div>
+            <div class="quick-amounts" id="dep-quick-chips">
+              <button type="button" class="quick-amt-btn" data-dep-add="10000">+10rb</button>
+              <button type="button" class="quick-amt-btn" data-dep-add="50000">+50rb</button>
+              <button type="button" class="quick-amt-btn" data-dep-add="100000">+100rb</button>
+              <button type="button" class="quick-amt-btn" data-dep-add="250000">+250rb</button>
+              <button type="button" class="quick-amt-btn quick-amt-fill" id="btn-dep-fill-remaining">Lunasi Sisa</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="dep-note">Catatan Setoran (Opsional)</label>
+            <input type="text" id="dep-note" maxlength="60" placeholder="Mis. Sisihan gaji, hemat jajan" />
+          </div>
+          <button type="submit" class="primary-full-btn">Setor Tabungan</button>
+        </form>
+
+        <div class="deposit-history-section">
+          <h3 class="sub-heading">Riwayat Setoran</h3>
+          <div id="deposit-history-list" class="deposit-history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS, INSTALL GUIDE & BACKUP -->
+  <div id="modal-settings" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="settings-modal-title">Pengaturan &amp; Backup</h2>
+        <button type="button" class="close-btn" data-close-modal="modal-settings" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="sheet-body settings-body">
+        <div class="settings-box">
+          <h3>Instal ke Layar Utama HP</h3>
+          <p class="settings-desc">
+            Aplikasi ini mendukung mode offline penuh (PWA). Setelah dibuka dari GitHub Pages melalui browser HP:
+          </p>
+          <ul class="install-steps">
+            <li><strong>Android (Chrome):</strong> Ketuk menu <code>&#8942;</code> &rarr; pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
+            <li><strong>iPhone (Safari):</strong> Ketuk ikon <strong>Bagikan (Share)</strong> &rarr; pilih <strong>Tambah ke Layar Utama</strong>.</li>
+          </ul>
+          <button type="button" id="btn-settings-install" class="secondary-full-btn hidden">Instal Sekarang</button>
+        </div>
+
+        <div class="settings-box">
+          <h3>Cadangkan &amp; Pulihkan Data Lokal</h3>
+          <p class="settings-desc">Semua data tersimpan di IndexedDB HP Anda. Ekspor file JSON secara berkala sebagai cadangan.</p>
+          <div class="settings-btn-grid">
+            <button type="button" id="btn-export-json" class="secondary-full-btn">Ekspor Backup (.json)</button>
+            <label for="input-import-json" class="secondary-full-btn text-center-btn">Impor Backup (.json)</label>
+            <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="./constants.js"></script>
+  <script defer src="./format.js"></script>
+  <script defer src="./db.js"></script>
+  <script defer src="./analytics.js"></script>
+  <script defer src="./charts.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
